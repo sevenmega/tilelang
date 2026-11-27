@@ -1207,7 +1207,9 @@ class PPLEmitter:
                 node = node.block
             elif tn in ("SBlock", "Block") and not grid:
                 node = node.body
-            elif tn == "For" and int(node.kind) == 4:
+            elif tn == "For" and int(node.kind) in (0, 4):
+                # TPU grids are serial tile-iteration loops; GPU-side TIR uses
+                # thread bindings. Both are grid axes at this position.
                 grid.append(node)
                 node = node.body
             else:

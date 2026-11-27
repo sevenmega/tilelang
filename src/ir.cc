@@ -294,7 +294,7 @@ KernelLaunchFrame KernelLaunch(const Array<PrimExpr> &grid_size,
   ICHECK(grid_size.size() <= 3);
   static const char *kBlockVarNames[3] = {"bx", "by", "bz"};
 
-  if (attrs.defined() && attrs.count(kIsTPUKernelFrame)) {
+  if (attrs.defined() && attrs.count(attr::kIsTPUKernelFrame)) {
     // TPU: serial For loops for tile iteration, no thread frames.
     // The kernel runs single-threaded and loops over all tiles itself.
     for (size_t i = 0; i < grid_size.size(); i++) {

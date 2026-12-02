@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import contextlib
 import ctypes
+import fcntl
 import json
 import os
 import shutil
@@ -1108,6 +1109,27 @@ int py_disable_profile(void *h) {{
 """
 
 
+@contextlib.contextmanager
+def _build_dir_lock(workdir: str):
+    """Serialize builds that target the same cache ``workdir``.
+
+    The workdir is a content hash of the kernel, so independent processes
+    compiling the identical kernel (e.g. every TP rank on its own device) pick
+    the same directory and would otherwise run cmake concurrently in the same
+    tree -- clobbering each other's ``CMakeFiles`` ("No such file or directory"
+    at configure time). An flock on a sibling ``.lock`` file lets the first
+    process build while the rest wait, then hit the content cache.
+    """
+    os.makedirs(os.path.dirname(workdir) or ".", exist_ok=True)
+    lock_path = f"{workdir}.lock"
+    with open(lock_path, "w") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+
 def _build_common(
     pl_content: str,
     kernel_name: str,
@@ -1123,6 +1145,23 @@ def _build_common(
     Content-hash cached on ``pl_content``.  Returns
     ``{"pl", "kernel_so", "wrapper_so", "test_case", "workdir"}``.
     """
+    with _build_dir_lock(workdir):
+        return _build_common_locked(
+            pl_content, kernel_name, wrapper_text, workdir,
+            chip=chip, opt=opt, verbose=verbose,
+        )
+
+
+def _build_common_locked(
+    pl_content: str,
+    kernel_name: str,
+    wrapper_text: str,
+    workdir: str,
+    *,
+    chip: str = "sg2260e",
+    opt: str = "O3",
+    verbose: bool = False,
+) -> dict[str, str]:
     logger.warning("[TPU]: ppl_runner->build()")
     ppl_root = _get_ppl_root()
     chip_arch = _resolve_chip_arch(ppl_root, chip)

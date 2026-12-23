@@ -1162,7 +1162,7 @@ def _build_common_locked(
     opt: str = "O3",
     verbose: bool = False,
 ) -> dict[str, str]:
-    logger.warning("[TPU]: ppl_runner->build()")
+    # logger.warning("[TPU]: ppl_runner->build()")
     ppl_root = _get_ppl_root()
     chip_arch = _resolve_chip_arch(ppl_root, chip)
 

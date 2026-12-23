@@ -328,7 +328,7 @@ def compile(
     Compilation is device-agnostic — the device ID is resolved at runtime from
     ``$TPU_VISIBLE_DEVICES`` when the kernel is first called.
     """
-    logger.warning("[TPU]: tpu_compiler()")
+    # logger.warning("[TPU]: tpu_compiler()")
     if target != "tpu":
         raise ValueError(f"tilelang.tpu.compile only supports target='tpu', got {target!r}.")
     # Accept either a PrimFunc or a callable producing one.

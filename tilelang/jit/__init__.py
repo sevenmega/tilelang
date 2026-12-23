@@ -361,7 +361,7 @@ class JITImpl(Generic[_P, _KP, _T, _Ret]):
         self.initialize_jit_mode(*args, **kwargs)
 
         _builder_tls.target = self.target
-        logger.warning(f"[TPU]: JITImpl->get_tir(), set target to {self.target}")
+        # logger.warning(f"[TPU]: JITImpl->get_tir(), set target to {self.target}")
 
         if isinstance(self.func, PrimFunc):
             tir = self.func
@@ -445,9 +445,9 @@ class JITImpl(Generic[_P, _KP, _T, _Ret]):
         )
 
     def compile(self, *args: _P.args, **kwargs: _P.kwargs) -> _Ret:
-        logger.warning("[TPU]: JITImpl->compile")
+        # logger.warning("[TPU]: JITImpl->compile")
         prim_func = self.get_tir(*args, **kwargs)
-        logger.warning("[TPU]: JITImpl->compile, after get_tir, calling compile()")
+        # logger.warning("[TPU]: JITImpl->compile, after get_tir, calling compile()")
         kernel_result = compile(
             prim_func,
             out_idx=self.out_idx,
@@ -502,10 +502,10 @@ class JITImpl(Generic[_P, _KP, _T, _Ret]):
     def __call__(self, *args: _P.args, **kwargs: _P.kwargs) -> _Ret:
         # Separate out the tuning parameters from the user's kwargs
         # Whether to return the compile arguments (out_idx, target, target_host, etc.) for autotuner cache
-        logger.warning("[TPU]: JITImpl->__call__")
+        # logger.warning("[TPU]: JITImpl->__call__")
         return_compile_arguments = kwargs.pop("__return_compile_arguments", False)
         if return_compile_arguments:
-            logger.warning("`__return_compile_arguments` is deprecated and will be removed in future versions.")
+            # logger.warning("`__return_compile_arguments` is deprecated and will be removed in future versions.")
             compile_args = {
                 "out_idx": self.out_idx,
                 "execution_backend": self.execution_backend,
@@ -521,7 +521,7 @@ class JITImpl(Generic[_P, _KP, _T, _Ret]):
         kwargs.update(kwargs.pop("__tune_params", {}))
 
         _builder_tls.target = self.target
-        logger.warning(f"[TPU]: JITImpl->__call__, set target to {self.target}")
+        # logger.warning(f"[TPU]: JITImpl->__call__, set target to {self.target}")
 
         # infer mode early, before parse_args needs it
         if self.mode == "auto":

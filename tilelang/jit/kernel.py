@@ -129,7 +129,7 @@ class JITKernel(Generic[_P, _T]):
             # assert func must have "global_symbol"
             func_name = func.attrs.get("global_symbol")
             assert func_name is not None, "func must have global_symbol"
-            logger.info(f"TileLang begins to compile kernel `{func_name}` with `{out_idx=}`")
+            # logger.info(f"TileLang begins to compile kernel `{func_name}` with `{out_idx=}`")
 
         # Compile the TileLang function and create a kernel adapter for execution.
         adapter = self._compile_and_create_adapter(func, out_idx)
@@ -219,7 +219,7 @@ class JITKernel(Generic[_P, _T]):
         BaseKernelAdapter
             The compiled and ready-to-run kernel adapter.
         """
-        logger.warning("[TPU]: JITKernel->_compile_and_create_adapter")
+        # logger.warning("[TPU]: JITKernel->_compile_and_create_adapter")
         verbose = self.verbose
         target = self.target
         target_host = self.target_host
